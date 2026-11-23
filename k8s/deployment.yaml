@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traffic-app-deployment
+  labels:
+    app: traffic-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: traffic-app
+  template:
+    metadata:
+      labels:
+        app: traffic-app
+    spec:
+      containers:
+      - name: traffic-app
+        image: depi_project-traffic-app:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5000
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "250m"
+            memory: "256Mi"
