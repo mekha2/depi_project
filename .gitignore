@@ -1,0 +1,10 @@
+# Terraform
+*.tfstate
+*.tfstate.backup
+*.tfvars
+!*.tfvars.example
+.terraform/
+*.pem
+ansible/inventory/aws.yml
+
+tfplan
