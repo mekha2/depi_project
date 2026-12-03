@@ -9,9 +9,7 @@ services:
   # Rebuild traffic-app from monitoring/app/Dockerfile so it serves /metrics.
   # Same container name, port exposure and network as in docker-compose.yml.
   traffic-app:
-    build:
-      context: .
-      dockerfile: monitoring/app/Dockerfile
+    build: ./app
 
   prometheus:
     image: prom/prometheus:v2.53.0
