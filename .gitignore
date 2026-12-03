@@ -8,3 +8,4 @@
 ansible/inventory/aws.yml
 
 tfplan
+k8s/secret.yaml

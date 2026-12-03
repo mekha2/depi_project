@@ -52,7 +52,7 @@ def load_initial_data():
 
 def simulate_live_traffic():
     while True:
-        time.sleep(5)
+        time.sleep(int(os.environ.get("SIMULATION_INTERVAL_SEC", 5)))
         with traffic_lock:
             for row in traffic_records:
                 delta = random.randint(-120, 140)
