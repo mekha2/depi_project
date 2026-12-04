@@ -17,26 +17,26 @@ pipeline {
             }
         }
 
-        stage('2. Unit Tests & Linting') {
-            steps {
-                echo 'Running unit tests with pytest...'
-                sh '''
-                    if [ -d "tests" ]; then
-                        python3 -m pytest tests/ || exit 1
-                    else
-                        echo "Running basic syntax check..."
-                        python3 -m py_compile app/app.py
-                    fi
-                '''
-            }
-        }
-
-        stage('3. Build & Tag Docker Image') {
+        stage('2. Build & Tag Docker Image') {
             steps {
                 echo "Building Docker image tagged ${IMAGE_NAME}:${env.IMAGE_TAG}..."
                 sh """
                     docker build -t ${IMAGE_NAME}:${env.IMAGE_TAG} ./app
                     docker tag ${IMAGE_NAME}:${env.IMAGE_TAG} ${IMAGE_NAME}:latest
+                """
+            }
+        }
+
+        stage('3. Unit Tests & Linting') {
+            steps {
+                echo 'Running unit tests inside isolated Python container...'
+                sh """
+                    if [ -d "tests" ]; then
+                        docker run --rm -v "\$(pwd):/workspace" -w /workspace python:3.11-slim sh -c "pip install --no-cache-dir -q -r app/requirements.txt pytest && python3 -m pytest tests/"
+                    else
+                        echo "Running basic syntax check..."
+                        docker run --rm ${IMAGE_NAME}:${env.IMAGE_TAG} python3 -m py_compile app.py
+                    fi
                 """
             }
         }
@@ -63,6 +63,7 @@ pipeline {
 
                     if command -v kubectl >/dev/null 2>&1 && kubectl cluster-info >/dev/null 2>&1; then
                         echo "Deploying to Kubernetes..."
+                        kubectl apply -f k8s/secret.yaml.example || true
                         kubectl apply -f k8s/
                         kubectl set image deployment/traffic-app-deployment traffic-app=${IMAGE_NAME}:${env.IMAGE_TAG}
                         if ! kubectl rollout status deployment/traffic-app-deployment --timeout=60s; then
