@@ -82,6 +82,15 @@ python3 tests/load_test.py
 ```
 
 ### 3. Deploy to Kubernetes (Minikube)
+
+> **⚠️ Prerequisite — Metrics Server (Required for HPA):**  
+> `k8s/hpa.yaml` (`autoscaling/v2`) scales pods between `2` and `6` replicas when CPU exceeds `70%` of the `100m` request. Kubernetes **Metrics Server** must be running in the cluster for HPA to read pod CPU usage (without it, `kubectl get hpa` displays `<unknown>/70%`).
+> - **Minikube:** `./deploy-k8s.sh` automatically runs `minikube addons enable metrics-server`.
+> - **Other K8s clusters (if not pre-installed):**
+>   ```bash
+>   kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+>   ```
+
 ```bash
 ./deploy-k8s.sh
 kubectl get pods,svc,hpa
@@ -103,6 +112,21 @@ ansible-playbook -i inventory/aws.yml playbooks/site.yml
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.monitoring.yml down
 ```
+
+---
+
+## 🔄 CI/CD Pipeline & Automated Rollback Strategy
+
+The [`Jenkinsfile`](Jenkinsfile) automates testing, container verification, deployment, and recovery across **5 stages**:
+
+1. **Checkout Code:** Extracts commit SHA (`IMAGE_TAG="${BUILD_NUMBER}-${SHORT_SHA}"`) for traceable immutable builds.
+2. **Build & Tag Docker Image:** Builds `depi_project-traffic-app:${IMAGE_TAG}` and updates `:latest`.
+3. **Unit Tests & Linting:** Runs `pytest tests/` inside an isolated `python:3.11-slim` container.
+4. **Integration & Metrics Smoke Test:** Spins up an ephemeral container (`test_traffic_app`) and validates HTTP responses on `/` and `/metrics`.
+5. **Deploy & Health Check with Automated Rollback:**
+   - **Kubernetes Mode:** Applies `k8s/` manifests, updates the deployment image (`kubectl set image`), and verifies rollout with `kubectl rollout status deployment/traffic-app-deployment --timeout=60s`. If probes fail or timeout expires, it automatically triggers **`kubectl rollout undo deployment/traffic-app-deployment`**.
+   - **Docker Compose Mode:** Records the currently running image in `PREV_TAG` (falling back to `:stable`). If `docker compose ... up -d --build` or post-deploy `curl` health checks (`http://localhost/` / `:5000/`) fail, it removes the failed container and immediately restores `${PREV_TAG}`.
+   - **Post-Build Promotion:** On success (`post { success }`), promotes the verified image to `depi_project-traffic-app:stable` and cleans up temporary test artifacts (`post { always }`).
 
 ---
 
@@ -156,5 +180,5 @@ docker compose -f docker-compose.yml -f docker-compose.monitoring.yml down
 | **Mohamed Mekhemar (`mekha2`)** | Backend API (`app/app.py`), Multi-stage Non-Root `app/Dockerfile`, Kubernetes (`k8s/*` + HPA + Probes + ConfigMap/Secret), `deploy-k8s.sh`, Compose & Repo integration |
 | **Asmaa Hany** | Interactive Cairo Traffic Frontend (`dashboard/index.html`) with live SVG road map, congestion gauge, alerts feed, and initial Nginx PR integration |
 | **Nagat** | Observability stack (`monitoring/*`, `docker-compose.monitoring.yml`: Prometheus + cAdvisor + Grafana + 8 Alerts) & Ansible 3-role automation (`ansible/*`) |
-| **Mohamed Abdelhamed** | 5-Stage `Jenkinsfile` CI/CD with isolated Pytest, `/metrics` smoke test & auto-rollback, production `nginx/nginx.conf` + ACL, `tests/test_app.py`, `tests/load_test.py` |
-| **Marawan Elmadawy** | AWS Cloud Infrastructure (`terraform/*`: VPC, Security Groups, IMDSv2 EC2, dynamic Ansible inventory) & Planning/Design Documentation (`docs/*.pdf`) |
+| **Mohamed Abdelhamed (`@mohamedacv`)** | 5-Stage `Jenkinsfile` CI/CD with isolated Pytest, `/metrics` smoke test & auto-rollback, production `nginx/nginx.conf` + ACL, `tests/test_app.py`, `tests/load_test.py` |
+| **Marawan Elmadawy (`@marawan-elsayed-elmadawy`)** | AWS Cloud Infrastructure (`terraform/*`: VPC, Security Groups, IMDSv2 EC2, dynamic Ansible inventory) & Planning/Design Documentation (`docs/*.pdf`) |
