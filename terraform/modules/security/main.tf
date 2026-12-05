@@ -2,7 +2,7 @@
 resource "aws_security_group" "app" {
   name        = "${var.project_name}-app-sg"
   description = "App server: HTTP public, management ports admin-only"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   # HTTP — public
   ingress {
@@ -74,7 +74,7 @@ resource "aws_security_group" "app" {
 resource "aws_security_group" "jenkins" {
   name        = "${var.project_name}-jenkins-sg"
   description = "Jenkins server: SSH and Jenkins UI admin-only"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   # SSH — admin only
   ingress {
