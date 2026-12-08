@@ -4,6 +4,22 @@ An end-to-end containerized microservices, CI/CD, Kubernetes, Infrastructure-as-
 
 ---
 
+## 🌐 Live Deployment (AWS)
+
+| Page / Endpoint | Live URL | Status |
+| :--- | :--- | :--- |
+| **Cairo Traffic Dashboard** | http://13.53.115.21 | Live on AWS EC2 (`Nginx` → `Flask`) |
+| **Traffic Telemetry API (JSON)** | http://13.53.115.21/api/traffic | Live 5s simulated Cairo sensors |
+| **Health Check** | http://13.53.115.21/health | Returns `200 healthy` |
+
+---
+
+## 🎯 Project Roadmap Infographic
+
+![DEPI DevOps Project Infographic](docs/infographic.jpeg)
+
+---
+
 ## 📖 What This Project Does
 
 The **Cairo Smart Traffic Monitoring Platform** collects and simulates real-time vehicle density across 5 major Cairo traffic corridors (**October Bridge**, **Ring Road**, **Salah Salem**, **University St**, and **Airport Rd**), serves live telemetry through a REST API, and visualizes urban congestion on an interactive dark-themed web dashboard.
@@ -132,11 +148,11 @@ The [`Jenkinsfile`](Jenkinsfile) automates testing, container verification, depl
 
 ## 🌐 Service URLs & API Endpoints
 
-| Service / Endpoint | Local / Minikube URL | Notes |
+| Service / Endpoint | Live AWS / Local URL | Notes |
 | :--- | :--- | :--- |
-| **Cairo Traffic Dashboard** | `http://localhost` | Served by Nginx on port `80` (public on AWS: `http://<APP_PUBLIC_IP>`) |
-| **Live Traffic Telemetry API** | `http://localhost/api/traffic` | Proxied to Flask `/api/traffic` & `/api/v1/telemetry` |
-| **Health Check** | `http://localhost/health` | Used by Docker `HEALTHCHECK` & Kubernetes Probes |
+| **Cairo Traffic Dashboard** | http://13.53.115.21 • `http://localhost` | Served by Nginx on port `80` |
+| **Live Traffic Telemetry API** | http://13.53.115.21/api/traffic • `http://localhost/api/traffic` | Proxied to Flask `/api/traffic` & `/api/v1/telemetry` |
+| **Health Check** | http://13.53.115.21/health • `http://localhost/health` | Used by Docker `HEALTHCHECK` & Kubernetes Probes |
 | **Prometheus UI & Alerts** | `http://localhost:9090` | Targets status & 8 evaluation rules (`traffic_alerts.yml`) |
 | **Grafana Dashboard** | `http://localhost:3000` | Default `admin` / `admin` → *Traffic Dashboard - Monitoring* |
 | **Kubernetes NodePort API** | `http://192.168.49.2:30080` | Exposed across 3 pods managed by `traffic-app-hpa` |
@@ -182,8 +198,3 @@ The [`Jenkinsfile`](Jenkinsfile) automates testing, container verification, depl
 | **Nagat** | Observability stack (`monitoring/*`, `docker-compose.monitoring.yml`: Prometheus + cAdvisor + Grafana + 8 Alerts) & Ansible 3-role automation (`ansible/*`) |
 | **Mohamed Abdelhamed (`@mohamedacv`)** | 5-Stage `Jenkinsfile` CI/CD with isolated Pytest, `/metrics` smoke test & auto-rollback, production `nginx/nginx.conf` + ACL, `tests/test_app.py`, `tests/load_test.py` |
 | **Marawan Elmadawy (`@marawan-elsayed-elmadawy`)** | AWS Cloud Infrastructure (`terraform/*`: VPC, Security Groups, IMDSv2 EC2, dynamic Ansible inventory) & Planning/Design Documentation (`docs/*.pdf`) |
-
-| Page | URL |
-|------|-----|
-| Dashboard | http://13.53.115.21 |
-| API (JSON) | http://13.53.115.21/api/traffic |
