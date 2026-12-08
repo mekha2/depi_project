@@ -182,3 +182,8 @@ The [`Jenkinsfile`](Jenkinsfile) automates testing, container verification, depl
 | **Nagat** | Observability stack (`monitoring/*`, `docker-compose.monitoring.yml`: Prometheus + cAdvisor + Grafana + 8 Alerts) & Ansible 3-role automation (`ansible/*`) |
 | **Mohamed Abdelhamed (`@mohamedacv`)** | 5-Stage `Jenkinsfile` CI/CD with isolated Pytest, `/metrics` smoke test & auto-rollback, production `nginx/nginx.conf` + ACL, `tests/test_app.py`, `tests/load_test.py` |
 | **Marawan Elmadawy (`@marawan-elsayed-elmadawy`)** | AWS Cloud Infrastructure (`terraform/*`: VPC, Security Groups, IMDSv2 EC2, dynamic Ansible inventory) & Planning/Design Documentation (`docs/*.pdf`) |
+
+| Page | URL |
+|------|-----|
+| Dashboard | http://13.53.115.21 |
+| API (JSON) | http://13.53.115.21/api/traffic |
