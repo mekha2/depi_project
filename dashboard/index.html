@@ -89,7 +89,7 @@ h2{margin:0 0 12px;font-size:.95rem;font-weight:600;color:var(--sand)}
 
   <section class="card bottom chart">
     <h2>Last 30 readings</h2>
-    <svg id="chart" viewBox="0 0 900 220" role="img" aria-label="Congestion trend per road"></svg>
+    <div style="position:relative"><svg id="chart" viewBox="0 0 900 220" role="img" aria-label="Congestion trend per road" style="touch-action:pan-y;cursor:crosshair"></svg><div id="tip" style="display:none;position:absolute;pointer-events:none;background:#0C2D44;border:1px solid #2A5675;border-radius:8px;padding:8px 10px;font-size:.8rem;white-space:nowrap;z-index:2"></div></div>
     <div class="legend" id="legend"></div>
     <div class="peaks" id="peaks"></div>
   </section>
@@ -107,7 +107,7 @@ const PATHS=[
  "M470 40 L450 160 L430 270 L420 320",
  "M560 50 L540 150 L510 235"                           // vertical
 ];
-const history={}, peaks={}; let alerts=[];
+const history={}, peaks={}, times=[]; let alerts=[], hoverK=null;
 const $=id=>document.getElementById(id);
 const col=v=>v>=ALERT_AT?"var(--bad)":v>=WARN_AT?"var(--warn)":"var(--ok)";
 const word=v=>v>=ALERT_AT?"Heavy":v>=WARN_AT?"Busy":"Flowing";
@@ -130,6 +130,7 @@ async function getData(){
 
 function update(data){
   const now=new Date();
+  times.push(now); if(times.length>MAX_POINTS)times.shift();
   data.forEach(d=>{
     (history[d.road] ||= []).push(d.congestion);
     if(history[d.road].length>MAX_POINTS)history[d.road].shift();
@@ -177,9 +178,28 @@ function drawChart(roads){
   roads.forEach((r,i)=>{const pts=history[r];
     const d=pts.map((v,k)=>(k?"L":"M")+(L+(k/(MAX_POINTS-1))*iw).toFixed(1)+" "+(T+ih-v/100*ih).toFixed(1)).join(" ");
     s+=`<path d="${d}" fill="none" stroke="${COLORS[i%6]}" stroke-width="2.5" stroke-linejoin="round"/>`;});
+  if(hoverK!==null&&hoverK<times.length){const hx=L+(hoverK/(MAX_POINTS-1))*iw; s+=`<line x1="${hx}" x2="${hx}" y1="${T}" y2="${T+ih}" stroke="#F3DFB6" stroke-dasharray="3 3"/>`; roads.forEach((r,i)=>{const v=history[r][hoverK]; if(v!==undefined) s+=`<circle cx="${hx}" cy="${T+ih-v/100*ih}" r="4" fill="${COLORS[i%6]}"/>`;});}
   $("chart").innerHTML=s;
   $("legend").innerHTML=roads.map((r,i)=>`<span style="--c:${COLORS[i%6]}">${r}</span>`).join("")+`<span style="--c:#EE5A42">Alert level ${ALERT_AT}%</span>`;
 }
+const chartEl=$("chart"), tip=$("tip");
+function hoverAt(clientX){
+  if(!times.length) return;
+  const rect=chartEl.getBoundingClientRect();
+  const x=(clientX-rect.left)/rect.width*900;
+  hoverK=Math.max(0,Math.min(times.length-1,Math.round((x-34)/858*(MAX_POINTS-1))));
+  const roads=Object.keys(history);
+  tip.innerHTML=`<div style="color:#8FB0C2;margin-bottom:4px">${ft(times[hoverK])}</div>`+roads.map((r,i)=>`<div><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COLORS[i%6]};margin-right:6px"></span>${r}: <b>${history[r][hoverK]!==undefined?history[r][hoverK]+"%":"–"}</b></div>`).join("");
+  tip.style.display="block";
+  const px=(34+hoverK/(MAX_POINTS-1)*858)/900*rect.width;
+  tip.style.left=(px>rect.width/2? px-tip.offsetWidth-12 : px+12)+"px";
+  tip.style.top="8px";
+  drawChart(roads);
+}
+chartEl.addEventListener("pointermove",e=>hoverAt(e.clientX));
+chartEl.addEventListener("pointerdown",e=>hoverAt(e.clientX));
+chartEl.addEventListener("pointerleave",()=>{hoverK=null;tip.style.display="none";drawChart(Object.keys(history));});
+
 async function tick(){update(await getData());} tick(); setInterval(tick,REFRESH_MS);
 </script>
 </body>
