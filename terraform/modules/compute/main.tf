@@ -43,5 +43,5 @@ resource "aws_instance" "jenkins_server" {
     encrypted   = true
   }
 
-  tags = { Name = "${var.project_name}-jenkins" }
+  tags = { Name = "jenkins" }
 }
