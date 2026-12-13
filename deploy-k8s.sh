@@ -4,11 +4,11 @@ set -e
 if command -v minikube >/dev/null 2>&1 && minikube status >/dev/null 2>&1; then
     echo "1. Enabling metrics-server and building image inside Minikube..."
     minikube addons enable metrics-server
-    eval $(minikube docker-env)
-    docker build -t depi_project-traffic-app:latest ./app
+    eval $(minikube docker-env -u)
+    docker build -t depi_project-traffic-app:latest ./app && minikube image load depi_project-traffic-app:latest
 else
     echo "1. Building local Docker image (non-Minikube cluster)..."
-    docker build -t depi_project-traffic-app:latest ./app
+    docker build -t depi_project-traffic-app:latest ./app && minikube image load depi_project-traffic-app:latest
 fi
 
 echo "2. Applying Kubernetes Secret..."
