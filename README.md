@@ -16,7 +16,7 @@ An end-to-end containerized microservices, CI/CD, Kubernetes, Infrastructure-as-
 
 ## 🎯 Project Roadmap Infographic
 
-![DEPI DevOps Project Infographic](docs/infographic.jpeg)
+![DEPI DevOps Project Infographic](Infographic/infographic.jpeg)
 
 ---
 
